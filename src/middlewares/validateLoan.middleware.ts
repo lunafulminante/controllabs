@@ -1,6 +1,12 @@
-
 import { Request, Response, NextFunction } from 'express';
 import { ICreateLoanDTO } from '../dtos/loan.dto';
+
+const isUuid = (value: unknown): value is string => {
+  return (
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
+};
 
 const isCreateLoanDTO = (
   value: unknown
@@ -16,15 +22,12 @@ const isCreateLoanDTO = (
   const loan = value as Record<string, unknown>;
 
   return (
-    typeof loan.aula === 'string' &&
-    loan.aula.trim() !== '' &&
-    typeof loan.numeroPC === 'number' &&
-    Number.isInteger(loan.numeroPC) &&
-    loan.numeroPC > 0 &&
-    typeof loan.nombreGuardaEntrega === 'string' &&
-    loan.nombreGuardaEntrega.trim() !== '' &&
-    typeof loan.instructorRecibe === 'string' &&
-    loan.instructorRecibe.trim() !== ''
+    isUuid(loan.roomId) &&
+    isUuid(loan.instructorId) &&
+    isUuid(loan.guardaId) &&
+    typeof loan.numeroPc === 'number' &&
+    Number.isInteger(loan.numeroPc) &&
+    loan.numeroPc > 0
   );
 };
 

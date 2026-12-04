@@ -4,9 +4,11 @@ import userRoutes from './user.routes';
 import roomRoutes from './room.routes';
 import deviceRoutes from './device.routes';
 import featureRoutes from './feature.routes';
+import dashboardRoutes from './dashboard.routes';
 
 
 const router = Router();
+router.use('/dashboards', dashboardRoutes);
 router.use('/loans', loanRoutes);
 router.use('/users', userRoutes);
 router.use('/rooms', roomRoutes);

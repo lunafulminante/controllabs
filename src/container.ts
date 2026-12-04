@@ -1,6 +1,6 @@
 import { LoanService } from './services/loan.service';
-import { InMemoryLoanRepository } from './repositories/in-memory-loan.repository';
+import { PostgresLoanRepository } from './repositories/postgres-loan.repository';
 
-const loanRepository = new InMemoryLoanRepository();
+const loanRepository = new PostgresLoanRepository();
 
 export const loanService = new LoanService(loanRepository);

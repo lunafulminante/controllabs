@@ -24,7 +24,21 @@ export const globalErrorHandler = (
     });
     return;
   }
-
+  if (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    'constraint' in err &&
+    err.code === '23505' &&
+    err.constraint === 'users_email_unique'
+  ) {
+    res.status(409).json({
+      success: false,
+      code: 'CONFLICT',
+      error: 'Ya existe un usuario registrado con ese correo.'
+    });
+    return;
+  }
   if (err instanceof DomainError) {
     const statusCode = {
       VALIDATION_ERROR: 400,

@@ -7,10 +7,13 @@ export const validateRoomId = (
 ): void => {
   const id = String(req.params.id ?? '').trim();
 
-  if (!/^[1-9]\d*$/.test(id)) {
+  const isValidUUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+  if (!isValidUUID) {
     res.status(400).json({
       success: false,
-      error: 'El ID de la habitación debe ser un número entero positivo.'
+      message: 'El ID del aula debe ser un UUID válido.'
     });
     return;
   }

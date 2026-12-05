@@ -1,29 +1,80 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
+import { roomService } from '../container';
+import {
+  ICreateRoomDTO,
+  IUpdateRoomDTO,
+  RoomStatus
+} from '../dtos/room.dto';
+import { RoomFilters } from '../repositories/room.repository';
 
 export class RoomController {
-  public static createRoom = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body y responder 201 con el préstamo creado.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de habitaciones todavía no está implementado.'
-    });
+  public static createRoom = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const room = await roomService.createRoom(
+        req.body as ICreateRoomDTO
+      );
+
+      res.status(201).json({
+        success: true,
+        message: 'Aula creada correctamente.',
+        data: room
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static getRoomsByFilter = (req: Request, res: Response): void => {
-    // TODO: tomar los filtros de req.query, llamar al servicio y responder con los resultados.
-    res.status(501).json({
-      success: false,
-      message: 'La consulta de habitaciones todavía no está implementada.'
-    });
+  public static getRoomsByFilter = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const filters: RoomFilters = {};
+
+      if (typeof req.query.bloque === 'string') {
+        filters.bloque = req.query.bloque;
+      }
+
+      if (typeof req.query.estado === 'string') {
+        filters.estado = req.query.estado.toUpperCase() as RoomStatus;
+      }
+
+      const rooms = await roomService.getRooms(filters);
+
+      res.status(200).json({
+        success: true,
+        data: rooms
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static updateRoom = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id a la operación de actualización y responder con el resultado.
-    res.status(501).json({
-      success: false,
-      message: `La actualización de la habitación ${id} todavía no está implementada.`
-    });
-  };
+  public static updateRoom = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const id = String(req.params.id ?? '');
 
+      const room = await roomService.updateRoom(
+        id,
+        req.body as IUpdateRoomDTO
+      );
+
+      res.status(200).json({
+        success: true,
+        message: 'Aula actualizada correctamente.',
+        data: room
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

@@ -6,12 +6,15 @@ export const validateDeviceId = (
   res: Response,
   next: NextFunction
 ): void => {
-  const id = String(req.params.id ?? '').trim();
+  const id = req.params.id;
 
-  if (id === '') {
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (typeof id !== 'string' || !uuidRegex.test(id)) {
     res.status(400).json({
       success: false,
-      error: 'El ID del dispositivo es obligatorio.'
+      error: 'El identificador del equipo debe ser un UUID válido.'
     });
     return;
   }

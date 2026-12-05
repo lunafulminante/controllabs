@@ -2,6 +2,15 @@
 import { Request, Response, NextFunction } from 'express';
 import { ICreateDeviceDTO } from '../dtos/device.dto';
 
+const validDeviceTypes = [
+  'COMPUTADOR',
+  'MOUSE',
+  'TECLADO',
+  'CARGADOR',
+  'TELEVISOR',
+  'CONTROL_TV'
+];
+
 const isCreateDeviceDTO = (
   value: unknown
 ): value is ICreateDeviceDTO => {
@@ -15,13 +24,25 @@ const isCreateDeviceDTO = (
 
   const device = value as Record<string, unknown>;
 
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
   return (
-    typeof device.nombre === 'string' &&
-    device.nombre.trim() !== '' &&
-    typeof device.marca === 'string' &&
-    device.marca.trim() !== '' &&
-    typeof device.estado === 'string' &&
-    device.estado.trim() !== ''
+    typeof device.placaSena === 'string' &&
+    device.placaSena.trim() !== '' &&
+    typeof device.codigoActivo === 'string' &&
+    device.codigoActivo.trim() !== '' &&
+    typeof device.tipo === 'string' &&
+    validDeviceTypes.includes(device.tipo) &&
+    typeof device.roomId === 'string' &&
+    uuidRegex.test(device.roomId) &&
+    (
+      device.estado === undefined ||
+      (
+        typeof device.estado === 'string' &&
+        device.estado.trim() !== ''
+      )
+    )
   );
 };
 
@@ -35,7 +56,7 @@ export const validateDevicePayload = (
   if (!isCreateDeviceDTO(body)) {
     res.status(400).json({
       success: false,
-      error: 'Los datos del dispositivo son inválidos.'
+      error: 'Los datos del equipo son inválidos.'
     });
     return;
   }

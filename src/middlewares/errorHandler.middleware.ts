@@ -39,6 +39,21 @@ export const globalErrorHandler = (
     });
     return;
   }
+  if (
+  typeof err === 'object' &&
+  err !== null &&
+  'code' in err &&
+  'constraint' in err &&
+  err.code === '23505' &&
+  err.constraint === 'equipment_placa_sena_key'
+ ) {
+  res.status(409).json({
+    success: false,
+    code: 'CONFLICT',
+    error: 'Ya existe un equipo registrado con esa placa SENA.'
+  });
+  return;
+}
   if (err instanceof DomainError) {
     const statusCode = {
       VALIDATION_ERROR: 400,
